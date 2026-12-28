@@ -48,6 +48,32 @@ box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 text-align: center;
 }
 
+.review-form-card {
+text-align: left;
+margin-bottom: 20px;
+}
+
+.review-form-card label {
+display: block;
+margin-bottom: 10px;
+}
+
+.review-form-card input,
+.review-form-card textarea,
+.review-form-card select {
+width: 100%;
+padding: 8px;
+margin-top: 4px;
+border-radius: 6px;
+border: 1px solid #c8b29b;
+box-sizing: border-box;
+}
+
+.review-form-card select {
+width: auto;
+margin-left: 6px;
+}
+
 .emoji {
 font-size: 48px;
 }
@@ -87,6 +113,13 @@ background-color: #6e472c;
 
 .review-box {
 margin-bottom: 12px;
+}
+
+.review-status {
+font-size: 13px;
+color: #7a5c46;
+margin-top: 8px;
+min-height: 18px;
 }
 
 .cart-box {
