@@ -17,28 +17,130 @@
 
 <main class="container">
 <h2>เมนูแนะนำ</h2>
+
 <div class="grid">
 <div class="card">
 <div class="emoji">🧋</div>
 <h3>ชานมไข่มุก</h3>
 <p class="price">25 บาท</p>
-<button onclick="alert('สั่งชานมไข่มุกเรียบร้อย!')">สั่งซื้อ</button>
+<label>
+จำนวน:
+<input type="number" id="qty-1" value="1" min="1" max="20" class="qty-input" />
+</label>
+<label>
+ความหวาน:
+<select id="sweet-1" class="sweet-select">
+<option value="หวานมาก">หวานมาก</option>
+<option value="หวานปกติ" selected>หวานปกติ</option>
+<option value="หวานน้อย">หวานน้อย</option>
+</select>
+</label>
+<button type="button" onclick="addOrder('ชานมไข่มุก', 25, 'qty-1', 'sweet-1')">
+เพิ่มลงตะกร้า
+</button>
 </div>
 
 <div class="card">
 <div class="emoji">🧡</div>
 <h3>ชาไทยเย็น</h3>
 <p class="price">30 บาท</p>
-<button onclick="alert('สั่งชาไทยเย็นเรียบร้อย!')">สั่งซื้อ</button>
+<label>
+จำนวน:
+<input type="number" id="qty-2" value="1" min="1" max="20" class="qty-input" />
+</label>
+<label>
+ความหวาน:
+<select id="sweet-2" class="sweet-select">
+<option value="หวานมาก">หวานมาก</option>
+<option value="หวานปกติ" selected>หวานปกติ</option>
+<option value="หวานน้อย">หวานน้อย</option>
+</select>
+</label>
+<button type="button" onclick="addOrder('ชาไทยเย็น', 30, 'qty-2', 'sweet-2')">
+เพิ่มลงตะกร้า
+</button>
 </div>
 
 <div class="card">
 <div class="emoji">🍫</div>
 <h3>โกโก้เย็น</h3>
 <p class="price">30 บาท</p>
-<button onclick="alert('สั่งโกโก้เย็นเรียบร้อย!')">สั่งซื้อ</button>
+<label>
+จำนวน:
+<input type="number" id="qty-3" value="1" min="1" max="20" class="qty-input" />
+</label>
+<label>
+ความหวาน:
+<select id="sweet-3" class="sweet-select">
+<option value="หวานมาก">หวานมาก</option>
+<option value="หวานปกติ" selected>หวานปกติ</option>
+<option value="หวานน้อย">หวานน้อย</option>
+</select>
+</label>
+<button type="button" onclick="addOrder('โกโก้เย็น', 30, 'qty-3', 'sweet-3')">
+เพิ่มลงตะกร้า
+</button>
 </div>
 </div>
+
+<section class="cart-box">
+<h2>🧾 รายการที่สั่ง & รวมยอด</h2>
+<ul id="cart-list" class="cart-list">
+<li>ยังไม่ได้เลือกรายการ</li>
+</ul>
+<p class="total-text">ยอดรวมทั้งหมด: <span id="total-price">0</span> บาท</p>
+<div class="cart-actions">
+<button type="button" onclick="checkoutOrder()">ยืนยันสั่งซื้อ</button>
+<button type="button" class="clear-btn" onclick="clearCart()">ล้างรายการ</button>
+</div>
+</section>
 </main>
+
+<script>
+const cart = [];
+
+function addOrder(name, price, qtyId, sweetId) {
+const qty = Math.max(1, Number(document.getElementById(qtyId).value) || 1);
+const sweetness = document.getElementById(sweetId).value;
+
+cart.push({ name, price, qty, sweetness });
+renderCart();
+}
+
+function renderCart() {
+const listEl = document.getElementById("cart-list");
+const totalEl = document.getElementById("total-price");
+
+if (cart.length === 0) {
+listEl.innerHTML = "<li>ยังไม่ได้เลือกรายการ</li>";
+totalEl.textContent = "0";
+return;
+}
+
+let total = 0;
+listEl.innerHTML = cart
+.map((item) => {
+const sum = item.price * item.qty;
+total += sum;
+return `<li>${item.name} (${item.sweetness}) x ${item.qty} = <strong>${sum} บาท</strong></li>`;
+})
+.join("");
+
+totalEl.textContent = total;
+}
+
+function checkoutOrder() {
+if (cart.length === 0) {
+alert("กรุณาเลือกเมนูก่อนคะ");
+return;
+}
+const total = document.getElementById("total-price").textContent;
+alert(`ยืนยันออเดอร์เรียบร้อย! ยอดรวมทั้งหมด ${total} บาท`);
+}
+
+function clearCart() {
+cart.length = 0;
+renderCart();
+}
+</script>
 </body>
-</html>
