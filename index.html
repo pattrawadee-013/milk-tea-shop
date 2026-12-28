@@ -102,7 +102,6 @@ const cart = [];
 function addOrder(name, price, qtyId, sweetId) {
 const qty = Math.max(1, Number(document.getElementById(qtyId).value) || 1);
 const sweetness = document.getElementById(sweetId).value;
-
 cart.push({ name, price, qty, sweetness });
 renderCart();
 }
@@ -131,7 +130,7 @@ totalEl.textContent = total;
 
 function checkoutOrder() {
 if (cart.length === 0) {
-alert("กรุณาเลือกเมนูก่อนคะ");
+alert("กรุณาเลือกเมนูก่อนครับ");
 return;
 }
 const total = document.getElementById("total-price").textContent;
@@ -144,3 +143,4 @@ renderCart();
 }
 </script>
 </body>
+</html>
