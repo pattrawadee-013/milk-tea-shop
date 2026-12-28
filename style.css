@@ -1,149 +1,164 @@
-body {
-margin: 0;
-font-family: sans-serif;
-background-color: #fdf6ec;
-color: #4a2e1f;
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>รีวิวลูกค้า | ร้านชานมฟินเวอร์</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+<h1>🧋 ร้านชานมฟินเวอร์</h1>
+<nav>
+<a href="index.html">เมนูสินค้า</a>
+<a href="reviews.html">รีวิวลูกค้า</a>
+</nav>
+</header>
+
+<main class="container">
+<h2>เขียนรีวิวลูกค้า</h2>
+
+<section class="card review-form-card">
+<form id="review-form">
+<label>
+ชื่อผู้รีวิว:
+<input type="text" id="reviewer-name" placeholder="เช่น มิว" required />
+</label>
+
+<label>
+คะแนน:
+<select id="reviewer-stars">
+<option value="⭐⭐⭐⭐⭐">5 ดาว</option>
+<option value="⭐⭐⭐⭐">4 ดาว</option>
+<option value="⭐⭐⭐">3 ดาว</option>
+<option value="⭐⭐">2 ดาว</option>
+<option value="⭐">1 ดาว</option>
+</select>
+</label>
+
+<label>
+คำรีวิว:
+<textarea
+id="reviewer-text"
+rows="3"
+placeholder="พิมพ์ความรู้สึกหลังกินชานม..."
+required
+></textarea>
+</label>
+
+<div class="cart-actions">
+<button type="submit">ส่งรีวิว</button>
+<button type="button" class="clear-btn" onclick="resetReviews()">
+รีเซ็ตเป็นรีวิวเริ่มต้น
+</button>
+</div>
+<p id="review-status" class="review-status"></p>
+</form>
+</section>
+
+<h2>รีวิวจากลูกค้า</h2>
+<div id="reviews-list"></div>
+</main>
+
+<script>
+const STORAGE_KEY = "milk_tea_reviews_v1";
+const defaultReviews = [
+{
+name: "บิว",
+stars: "⭐⭐⭐⭐⭐",
+text: "ไข่มุกหนึบมาก หวานกำลังดี สั่งกินทุกวันเลยครับ",
+},
+{
+name: "บีม",
+stars: "⭐⭐⭐⭐⭐",
+text: "โกโก้เข้มข้นมาก ราคาไม่แพง คุ้มสุด ๆ",
+},
+{
+name: "บอย",
+stars: "⭐⭐⭐⭐",
+text: "ชาไทยหอมอร่อย ส่งไวมากค่ะ",
+},
+];
+
+function loadReviews() {
+try {
+const saved = localStorage.getItem(STORAGE_KEY);
+if (!saved) return defaultReviews;
+const parsed = JSON.parse(saved);
+return Array.isArray(parsed) && parsed.length ? parsed : defaultReviews;
+} catch (err) {
+return defaultReviews;
+}
 }
 
-header {
-background-color: #8b5e3c;
-color: white;
-text-align: center;
-padding: 20px;
+function saveReviews(reviews) {
+try {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews));
+return true;
+} catch (err) {
+return false;
+}
 }
 
-nav a {
-color: #ffe8cc;
-text-decoration: none;
-margin: 0 12px;
-font-weight: bold;
+function escapeHtml(str) {
+return String(str)
+.replaceAll("&", "&amp;")
+.replaceAll("<", "&lt;")
+.replaceAll(">", "&gt;")
+.replaceAll('"', "&quot;");
 }
 
-nav a:hover {
-text-decoration: underline;
+function renderReviews() {
+const listEl = document.getElementById("reviews-list");
+const reviews = loadReviews();
+
+listEl.innerHTML = reviews
+.map(
+(r) => `
+<div class="review-box">
+<strong>${escapeHtml(r.name)}</strong> ${escapeHtml(r.stars)}
+<p>${escapeHtml(r.text)}</p>
+</div>
+`,
+)
+.join("");
 }
 
-.container {
-max-width: 800px;
-margin: 24px auto;
-padding: 0 16px;
+const formEl = document.getElementById("review-form");
+const statusEl = document.getElementById("review-status");
+
+formEl.addEventListener("submit", function (e) {
+e.preventDefault();
+const name = document.getElementById("reviewer-name").value.trim();
+const stars = document.getElementById("reviewer-stars").value;
+const text = document.getElementById("reviewer-text").value.trim();
+
+if (!name || !text) {
+statusEl.textContent = "กรุณากรอกชื่อและคำรีวิวก่อนครับ";
+return;
 }
 
-.grid {
-display: grid;
-grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-gap: 16px;
+const current = loadReviews();
+current.unshift({ name, stars, text });
+
+const savedOk = saveReviews(current);
+formEl.reset();
+renderReviews();
+
+statusEl.textContent = savedOk
+? "บันทึกรีวิวเรียบร้อยแล้ว (เก็บไว้ในเครื่องนี้)"
+: "แสดงรีวิวแล้ว แต่เบราว์เซอร์บล็อกการบันทึกถาวร";
+});
+
+function resetReviews() {
+try {
+localStorage.removeItem(STORAGE_KEY);
+} catch (err) {}
+renderReviews();
+statusEl.textContent = "รีเซ็ตกลับเป็นรีวิวเริ่มต้นแล้ว";
 }
 
-.card,
-.review-box,
-.cart-box {
-background: white;
-border-radius: 12px;
-padding: 16px;
-box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-}
-
-.card {
-text-align: center;
-}
-
-.review-form-card {
-text-align: left;
-margin-bottom: 20px;
-}
-
-.review-form-card label {
-display: block;
-margin-bottom: 10px;
-}
-
-.review-form-card input,
-.review-form-card textarea,
-.review-form-card select {
-width: 100%;
-padding: 8px;
-margin-top: 4px;
-border-radius: 6px;
-border: 1px solid #c8b29b;
-box-sizing: border-box;
-}
-
-.review-form-card select {
-width: auto;
-margin-left: 6px;
-}
-
-.emoji {
-font-size: 48px;
-}
-
-.price {
-font-size: 18px;
-font-weight: bold;
-color: #c87d4b;
-}
-
-.card label {
-display: block;
-margin: 8px 0;
-font-size: 14px;
-}
-
-.qty-input,
-.sweet-select {
-padding: 4px 8px;
-border-radius: 6px;
-border: 1px solid #c8b29b;
-margin-left: 4px;
-}
-
-button {
-background-color: #8b5e3c;
-color: white;
-border: none;
-padding: 8px 20px;
-border-radius: 8px;
-cursor: pointer;
-}
-
-button:hover {
-background-color: #6e472c;
-}
-
-.review-box {
-margin-bottom: 12px;
-}
-
-.review-status {
-font-size: 13px;
-color: #7a5c46;
-margin-top: 8px;
-min-height: 18px;
-}
-
-.cart-box {
-margin-top: 28px;
-padding: 20px;
-}
-
-.cart-list {
-padding-left: 20px;
-line-height: 1.8;
-}
-
-.total-text {
-font-size: 20px;
-font-weight: bold;
-color: #8b5e3c;
-}
-
-.cart-actions {
-display: flex;
-gap: 10px;
-flex-wrap: wrap;
-}
-
-.clear-btn {
-background-color: #9e8a7a;
-}
+renderReviews();
+</script>
+</body>
+</html>
